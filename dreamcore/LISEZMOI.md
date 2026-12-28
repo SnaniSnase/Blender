@@ -3,20 +3,22 @@
 Un couloir d'école inondé, la nuit. Les néons meurent un par un, du fond vers nous.
 Il ne reste que la porte chaude au bout. Puis quelqu'un la referme.
 
-10 s, 9:16, 24 i/s, 3 plans fixes (pied verrouillé, aucune dérive).
+10 s, 9:16, 24 i/s.
 
-| Plan | Images | Caméra | Ce qui se passe |
-|---|---|---|---|
-| 1 | 1-100 | au ras de l'eau, 22 mm | trois néons s'éteignent du fond vers nous (17, 44, 78) ; la porte chaude apparaît au bout |
-| 2 | 101-156 | surveillance en plongée, 18 mm, penchée de 4° | le néon au-dessus de l'eau grésille et meurt (135), puis celui derrière nous (151) : noir, sauf la porte |
-| 3 | 157-240 | basse, 40 mm, vers la porte | la porte et son reflet ; elle se referme (204-226) ; noir |
+## Version fluide (celle du .blend et de `couloir_build.py`)
+Un seul plan, sans coupe : la caméra glisse dans le couloir à hauteur d'enfant (1,12 m, 24 mm, 1,25 m/s),
+vers la porte chaude. Les néons meurent du fond vers nous (images 20, 52, 122), puis ceux derrière nous (150, 176).
+La porte se referme (196-219) et la caméra freine toute seule. Noir.
+Vidéo : `maquette_fluide.mp4` (360×640 agrandie, 24 i/s) ; planche : `planche_fluide.png`.
+
+## Première version (3 plans fixes)
+`maquette.mp4` et `planche.png` (12 i/s). Son script est dans l'historique git (commit « maquette animée »).
 
 ## Fichiers
 - `couloir_build.py` : construit toute la scène (réglages dans `REG` : néons, images d'extinction, couleurs, porte) et enregistre le .blend.
 - `rendre.py` : rend des images ; la caméra suit les marqueurs de la timeline.
 - `finition_maquette.py` : grain, halo et noirs verdis provisoires (à refaire dans After Effects).
 - `couloir.blend` : la scène prête à ouvrir (Blender 5.2).
-- `maquette.mp4` : la maquette (360×640 agrandie, 12 i/s, 16 échantillons).
 
 ## Rendu propre sur le PC
 ```
