@@ -17,15 +17,15 @@ REG = dict(
     larg=2.4, haut=2.7, long=26.0, eau=0.035,
     # (y, puissance relative, angle en degrés, image d'extinction ; None = mort depuis toujours)
     neons=[
-        (2.4, 1.00, 2.0, 151),
-        (6.9, 0.82, -3.5, 135),
-        (11.6, 1.12, 1.0, 78),
+        (2.4, 1.00, 2.0, 176),
+        (6.9, 0.82, -3.5, 150),
+        (11.6, 1.12, 1.0, 122),
         (15.5, 0.0, 9.0, None),   # celui-là pend de travers et n'a jamais marché
-        (19.8, 0.90, -2.5, 44),
-        (23.6, 1.18, 3.0, 17),
+        (19.8, 0.90, -2.5, 52),
+        (23.6, 1.18, 3.0, 20),
     ],
     watts_neon=30.0, vert=(0.72, 1.0, 0.84), chaud=(1.0, 0.50, 0.18),
-    porte_ferme=(204, 226),
+    porte_ferme=(196, 219),
 )
 rnd = random.Random(7)
 
@@ -331,12 +331,25 @@ def camera(nom, pos, vise, focale, roulis=0.0):
     co.rotation_euler.rotate_axis('Z', math.radians(roulis))
     return co
 
-c1 = camera("cam1_ras_de_l_eau", (-0.42, -1.6, 0.34), (-0.05, 24, 1.0), 22)
-c2 = camera("cam2_surveillance", (1.02, 3.0, 2.46), (-0.45, 8.2, 0.55), 18, roulis=-4.0)
-c3 = camera("cam3_la_porte", (0.55, 20.3, 0.85), (-0.2, 26.0, 1.12), 40, roulis=0.8)
-for f, c in ((1, c1), (101, c2), (157, c3)):
-    mk = sc.timeline_markers.new(c.name, frame=f); mk.camera = c
+# Version « fluide » : un seul plan, la caméra glisse dans le couloir à hauteur d'enfant (régime RIG).
+# Vitesse constante (on flotte), puis elle freine d'elle-même quand la porte se referme. Aucun tremblé.
+c1 = camera("cam_glisse", (0.34, 0.5, 1.12), (-0.15, 26.0, 1.10), 24)
+V, F_FREIN, TAU = 1.25, 192, 0.55          # m/s, image où elle commence à freiner, temps de freinage (s)
+y, x = 0.5, 0.34
+for f in range(1, 241):
+    v = V if f < F_FREIN else V * math.exp(-((f - F_FREIN) / 24.0) / TAU)
+    y += v / 24.0
+    x = 0.34 - 0.22 * min(1.0, f / 200.0)   # elle se recentre lentement sur la porte
+    c1.location = (x, y, 1.12)
+    c1.keyframe_insert("location", frame=f)
+r0 = c1.rotation_euler.copy()
+c1.keyframe_insert("rotation_euler", frame=1)
+c1.rotation_euler.rotate_axis('Z', math.radians(-1.6))
+c1.keyframe_insert("rotation_euler", frame=240)
+lineaires(c1)
 sc.camera = c1
+sc.render.use_motion_blur = True
+sc.render.motion_blur_shutter = 0.5
 
 # ---------- monde et rendu ----------
 w = bpy.data.worlds.new("noir"); sc.world = w
